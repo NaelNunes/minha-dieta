@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minha Dieta</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-deep: #1a3a2a;
+    --green-mid: #2d6a4f;
+    --green-bright: #52b788;
+    --green-pale: #d8f3dc;
+    --cream: #f8f4ee;
+    --cream-dark: #ede8e0;
+    --text: #1a2218;
+    --muted: #6b7c6a;
+    --white: #ffffff;
+    --amber: #e07b39;
+    --blue-soft: #d4e8f7;
+    --blue-text: #1a5a8a;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BG decoration */
+  body::before {
+    content:'';
+    position:fixed; top:0; left:0; right:0; bottom:0;
+    background:
+      radial-gradient(ellipse 60% 40% at 90% 10%, rgba(82,183,136,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 50% at 10% 80%, rgba(45,106,79,0.08) 0%, transparent 60%);
+    pointer-events:none; z-index:0;
+  }
+
+  .container { max-width: 480px; margin: 0 auto; padding: 0 1rem; position:relative; z-index:1; }
+
+  /* HEADER */
+  header {
+    padding: 2.5rem 0 1.5rem;
+    text-align: center;
+  }
+  .logo-mark {
+    width: 48px; height: 48px;
+    background: var(--green-mid);
+    border-radius: 14px;
+    display: inline-flex; align-items: center; justify-content: center;
+    margin-bottom: 1rem;
+    font-size: 22px;
+  }
+  header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem;
+    color: var(--green-deep);
+    line-height: 1.1;
+  }
+  header h1 em { color: var(--green-mid); font-style: italic; }
+  .subtitle {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 0.4rem;
+    font-weight: 300;
+    letter-spacing: 0.02em;
+  }
+
+  /* DATE NAV */
+  .date-nav {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--white);
+    border-radius: 14px;
+    padding: 10px 14px;
+    margin: 1rem 0;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .nav-btn {
+    width: 32px; height: 32px;
+    border: none; background: var(--cream);
+    border-radius: 8px; cursor: pointer;
+    font-size: 16px; color: var(--green-mid);
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+  }
+  .nav-btn:hover { background: var(--green-pale); }
+  .date-info { flex:1; text-align:center; }
+  .date-main { font-size: 0.95rem; font-weight: 500; color: var(--text); }
+  .date-sub { font-size: 0.75rem; color: var(--muted); }
+
+  /* PROGRESS */
+  .progress-wrap {
+    background: var(--white);
+    border-radius: 14px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .progress-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 8px;
+  }
+  .progress-title { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .progress-pct { font-family: 'DM Serif Display', serif; font-size: 1.6rem; color: var(--green-mid); }
+  .bar-track {
+    height: 8px; background: var(--cream-dark);
+    border-radius: 99px; overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%; border-radius: 99px;
+    background: linear-gradient(90deg, var(--green-mid), var(--green-bright));
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+  }
+  .progress-text { font-size: 0.75rem; color: var(--muted); margin-top: 5px; }
+
+  /* SECTION LABEL */
+  .section-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    font-weight: 500;
+    margin: 1.25rem 0 0.5rem;
+    padding-left: 2px;
+  }
+
+  /* MEAL CARDS */
+  .meal-list { display: flex; flex-direction: column; gap: 8px; }
+  .meal-card {
+    background: var(--white);
+    border-radius: 14px;
+    padding: 13px 15px;
+    display: flex; align-items: flex-start; gap: 12px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.2s, background 0.25s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    border: 1.5px solid transparent;
+    user-select: none;
+  }
+  .meal-card:active { transform: scale(0.985); }
+  .meal-card.done {
+    background: #edf7f1;
+    border-color: rgba(82,183,136,0.3);
+  }
+  .meal-card.done .meal-name { color: var(--green-mid); }
+  .meal-card.done .meal-items { color: #4a9a6a; opacity: 0.8; }
+
+  .check {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 2px solid #cdd8c9;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 1px;
+    transition: all 0.25s cubic-bezier(.4,0,.2,1);
+    background: transparent;
+  }
+  .done .check {
+    background: var(--green-mid);
+    border-color: var(--green-mid);
+    transform: scale(1.05);
+  }
+  .check svg { display:none; }
+  .done .check svg { display:block; }
+
+  .meal-body { flex:1; min-width:0; }
+  .meal-row { display: flex; align-items: baseline; justify-content: space-between; }
+  .meal-name { font-size: 0.95rem; font-weight: 500; transition: color 0.2s; }
+  .meal-time {
+    font-size: 0.7rem; color: var(--muted);
+    background: var(--cream);
+    padding: 2px 7px; border-radius: 99px;
+    white-space: nowrap;
+  }
+  .done .meal-time { background: rgba(82,183,136,0.15); color: var(--green-mid); }
+  .meal-items { font-size: 0.78rem; color: var(--muted); margin-top: 3px; line-height: 1.55; }
+
+  /* WATER */
+  .water-card {
+    background: var(--white);
+    border-radius: 14px;
+    padding: 14px 15px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .water-head { display:flex; justify-content:space-between; align-items:center; margin-bottom: 10px; }
+  .water-name { font-size: 0.9rem; font-weight: 500; }
+  .water-count {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.3rem; color: var(--blue-text);
+  }
+  .cups-grid { display: flex; gap: 6px; flex-wrap: wrap; }
+  .cup-btn {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    border: 1.5px solid #d0e8f5;
+    background: var(--blue-soft);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px;
+    transition: all 0.2s;
+    opacity: 0.35;
+  }
+  .cup-btn.filled { opacity: 1; transform: scale(1.05); }
+  .cup-btn:active { transform: scale(0.95); }
+  .water-ml { font-size: 0.72rem; color: var(--muted); margin-top: 6px; }
+
+  /* SLEEP */
+  .sleep-card {
+    background: var(--white);
+    border-radius: 14px;
+    padding: 14px 15px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .sleep-name { font-size: 0.9rem; font-weight: 500; margin-bottom: 10px; }
+  .sleep-opts { display:flex; gap:6px; flex-wrap:wrap; }
+  .sleep-opt {
+    padding: 6px 13px;
+    border-radius: 99px;
+    border: 1.5px solid var(--cream-dark);
+    background: var(--cream);
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text);
+  }
+  .sleep-opt.active {
+    background: var(--green-deep);
+    border-color: var(--green-deep);
+    color: var(--white);
+  }
+
+  /* NOTE */
+  .note-card {
+    background: var(--white);
+    border-radius: 14px;
+    padding: 14px 15px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .note-label { font-size: 0.9rem; font-weight: 500; margin-bottom: 8px; }
+  .note-card textarea {
+    width: 100%;
+    border: 1.5px solid var(--cream-dark);
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: 0.82rem;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    background: var(--cream);
+    resize: none;
+    height: 64px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .note-card textarea:focus { border-color: var(--green-bright); }
+
+  /* BOTTOM ACTIONS */
+  .actions { display:flex; gap:8px; margin: 1rem 0 2.5rem; }
+  .btn-reset {
+    flex:1;
+    padding: 11px;
+    border-radius: 12px;
+    border: 1.5px solid var(--cream-dark);
+    background: transparent;
+    cursor: pointer;
+    font-size: 0.82rem;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    transition: background 0.2s, color 0.2s;
+  }
+  .btn-reset:hover { background: var(--cream-dark); color: var(--text); }
+  .btn-share {
+    flex:2;
+    padding: 11px;
+    border-radius: 12px;
+    border: none;
+    background: var(--green-deep);
+    cursor: pointer;
+    font-size: 0.82rem;
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .btn-share:hover { background: var(--green-mid); }
+  .btn-share:active { transform: scale(0.98); }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--green-deep); color: var(--white);
+    padding: 10px 20px; border-radius: 99px;
+    font-size: 0.82rem; font-weight: 500;
+    transition: transform 0.35s cubic-bezier(.4,0,.2,1);
+    z-index: 999; white-space: nowrap;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    font-size: 0.7rem;
+    color: var(--muted);
+    padding: 1rem 0 2rem;
+    opacity: 0.6;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+  .meal-card { animation: fadeIn 0.35s ease both; }
+  .meal-card:nth-child(1) { animation-delay: 0.05s; }
+  .meal-card:nth-child(2) { animation-delay: 0.10s; }
+  .meal-card:nth-child(3) { animation-delay: 0.15s; }
+  .meal-card:nth-child(4) { animation-delay: 0.20s; }
+  .meal-card:nth-child(5) { animation-delay: 0.25s; }
+  .meal-card:nth-child(6) { animation-delay: 0.30s; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="logo-mark">🌿</div>
+    <h1>Minha <em>Dieta</em></h1>
+    <p class="subtitle">Acompanhe suas refeições diárias</p>
+  </header>
+
+  <div class="date-nav">
+    <button class="nav-btn" onclick="changeDay(-1)">&#8249;</button>
+    <div class="date-info">
+      <div class="date-main" id="dateMain"></div>
+      <div class="date-sub" id="dateSub"></div>
+    </div>
+    <button class="nav-btn" onclick="changeDay(1)">&#8250;</button>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-head">
+      <span class="progress-title">Progresso do dia</span>
+      <span class="progress-pct" id="pct">0%</span>
+    </div>
+    <div class="bar-track"><div class="bar-fill" id="bar" style="width:0%"></div></div>
+    <div class="progress-text" id="ptext">0 de 6 refeições concluídas</div>
+  </div>
+
+  <div class="section-label">Refeições</div>
+  <div class="meal-list" id="mealList"></div>
+
+  <div class="section-label">Água & Sono</div>
+
+  <div class="water-card" style="margin-bottom:8px">
+    <div class="water-head">
+      <span class="water-name">💧 Hidratação — meta 2,5L</span>
+      <span class="water-count" id="waterCount">0</span>
+    </div>
+    <div class="cups-grid" id="cupsGrid"></div>
+    <div class="water-ml" id="waterMl">0ml de 2500ml</div>
+  </div>
+
+  <div class="sleep-card" style="margin-bottom:8px">
+    <div class="sleep-name">🌙 Sono</div>
+    <div class="sleep-opts" id="sleepOpts"></div>
+  </div>
+
+  <div class="note-card">
+    <div class="note-label">📝 Observações</div>
+    <textarea id="noteArea" placeholder="Humor, peso, treino..."></textarea>
+  </div>
+
+  <div class="actions">
+    <button class="btn-reset" onclick="resetDay()">Limpar dia</button>
+    <button class="btn-share" onclick="shareDay()">✓ Salvar resumo</button>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<footer>feito com 💚 para sua rotina</footer>
+
+<script>
+const MEALS = [
+  { id:"manha",   name:"Manhã",            time:"6:30–7:30",   items:"4 ovos · 2 pães c/ manteiga · fruta" },
+  { id:"almoco",  name:"Almoço",           time:"14:00–14:30", items:"350g arroz/macarrão · 150g carne · farofa · salada" },
+  { id:"tarde",   name:"Tarde",            time:"15:00–16:30", items:"2–3 pães · fruta" },
+  { id:"janta",   name:"Janta",            time:"17:00–17:30", items:"350g arroz/macarrão · 150g carne · farofa · salada" },
+  { id:"ceia",    name:"Ceia",             time:"23:45–00:15", items:"Iogurte de soja c/ aveia · fruta · leite vegetal c/ Nescau" },
+  { id:"hidrat",  name:"Hidratação extra", time:"No trabalho",  items:"Fruta, barrinha ou oleaginosas" }
+];
+const SLEEP = ["<5h","5h","6h","7h","8h","8h+"];
+const MONTHS = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
+const DAYS = ["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
+
+let offset = 0;
+const allState = {};
+
+function key(o = offset) {
+  const d = new Date(); d.setDate(d.getDate() + o);
+  return d.toISOString().slice(0,10);
+}
+function st() {
+  const k = key();
+  if (!allState[k]) allState[k] = { meals:{}, water:0, sleep:null, note:"" };
+  return allState[k];
+}
+function changeDay(d) { offset += d; render(); }
+
+function toggleMeal(id) { const s=st(); s.meals[id]=!s.meals[id]; render(); }
+function setWater(n)   { const s=st(); s.water = s.water===n ? n-1 : n; render(); }
+function setSleep(v)   { const s=st(); s.sleep = s.sleep===v ? null : v; render(); }
+function resetDay()    {
+  const k=key(); allState[k]={meals:{},water:0,sleep:null,note:""};
+  document.getElementById("noteArea").value = "";
+  showToast("Dia limpo!");
+  render();
+}
+
+function shareDay() {
+  const s = st();
+  const done = MEALS.filter(m=>s.meals[m.id]).map(m=>m.name);
+  const d = new Date(); d.setDate(d.getDate()+offset);
+  const txt = `Minha dieta — ${d.getDate()}/${d.getMonth()+1}\n` +
+    `Refeições: ${done.length}/6\n` +
+    done.map(n=>`✅ ${n}`).join("\n") +
+    `\nÁgua: ${s.water*250}ml\nSono: ${s.sleep||"—"}`;
+  if (navigator.share) { navigator.share({ text: txt }); }
+  else { navigator.clipboard.writeText(txt).then(()=>showToast("Resumo copiado!")); }
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"), 2200);
+}
+
+function render() {
+  const s = st();
+  const d = new Date(); d.setDate(d.getDate()+offset);
+  let label = `${DAYS[d.getDay()]}, ${d.getDate()} de ${MONTHS[d.getMonth()]}`;
+  let sub = offset===0 ? "Hoje" : offset===-1 ? "Ontem" : offset===1 ? "Amanhã" : `${Math.abs(offset)} dias ${offset<0?"atrás":"à frente"}`;
+  document.getElementById("dateMain").textContent = label;
+  document.getElementById("dateSub").textContent = sub;
+
+  const done = MEALS.filter(m=>s.meals[m.id]).length;
+  const pct = Math.round(done/MEALS.length*100);
+  document.getElementById("bar").style.width = pct+"%";
+  document.getElementById("pct").textContent = pct+"%";
+  document.getElementById("ptext").textContent = `${done} de ${MEALS.length} refeições concluídas`;
+
+  const ml = document.getElementById("mealList");
+  ml.innerHTML = "";
+  MEALS.forEach(m => {
+    const isDone = !!s.meals[m.id];
+    const card = document.createElement("div");
+    card.className = "meal-card"+(isDone?" done":"");
+    card.onclick = ()=>toggleMeal(m.id);
+    card.innerHTML = `
+      <div class="check">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M2.5 7L5.5 10L11.5 4" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="meal-body">
+        <div class="meal-row">
+          <span class="meal-name">${m.name}</span>
+          <span class="meal-time">${m.time}</span>
+        </div>
+        <div class="meal-items">${m.items}</div>
+      </div>`;
+    ml.appendChild(card);
+  });
+
+  const cg = document.getElementById("cupsGrid");
+  cg.innerHTML = "";
+  for (let i=1;i<=10;i++) {
+    const c = document.createElement("button");
+    c.className = "cup-btn"+(i<=s.water?" filled":"");
+    c.textContent = "💧";
+    c.onclick = (e)=>{e.stopPropagation();setWater(i);};
+    cg.appendChild(c);
+  }
+  document.getElementById("waterCount").textContent = `${s.water}/10`;
+  document.getElementById("waterMl").textContent = `${s.water*250}ml de 2500ml`;
+
+  const so = document.getElementById("sleepOpts");
+  so.innerHTML = "";
+  SLEEP.forEach(v=>{
+    const b = document.createElement("button");
+    b.className="sleep-opt"+(s.sleep===v?" active":"");
+    b.textContent=v; b.onclick=()=>setSleep(v);
+    so.appendChild(b);
+  });
+
+  const na = document.getElementById("noteArea");
+  if (na !== document.activeElement) na.value = s.note||"";
+  na.oninput = ()=>{ st().note = na.value; };
+}
+
+render();
+</script>
+</body>
+</html>
